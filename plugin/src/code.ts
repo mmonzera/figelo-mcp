@@ -1169,9 +1169,14 @@ function captureCanvasSnapshot(): CanvasSnapshot {
 function createTrackedFigmaProxy(
   tracker: { mutated: boolean; createdNodeIds: Set<string> },
 ): PluginAPI {
-  const variablesProxy = new Proxy(figma.variables, {
-    get(target, prop, receiver) {
-      const value = Reflect.get(target, prop, receiver);
+  // Proxy targets are empty placeholders: Figma's sandbox defines its API
+  // properties as non-configurable, so a Proxy over them may not return
+  // wrapped functions ("proxy: inconsistent get"). Forward to the real object.
+  const realVariables = figma.variables;
+  const variablesProxy = new Proxy({} as typeof figma.variables, {
+    get(_placeholder, prop) {
+      const target = realVariables;
+      const value = Reflect.get(target, prop);
       if (typeof prop === 'string' && typeof value === 'function') {
         return (...args: unknown[]) => {
           if (FIGMA_VARIABLE_MUTATING_METHODS.has(prop)) {
@@ -1184,12 +1189,13 @@ function createTrackedFigmaProxy(
     },
   });
 
-  return new Proxy(figma, {
-    get(target, prop, receiver) {
+  return new Proxy({} as PluginAPI, {
+    get(_placeholder, prop) {
+      const target = figma;
       if (prop === 'variables') {
         return variablesProxy;
       }
-      const value = Reflect.get(target, prop, receiver);
+      const value = Reflect.get(target, prop);
       if (typeof prop === 'string' && typeof value === 'function') {
         return (...args: unknown[]) => {
           const isCreator = FIGMA_NODE_CREATOR_METHODS.has(prop);
