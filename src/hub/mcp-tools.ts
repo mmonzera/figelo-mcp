@@ -921,7 +921,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       includeVariables: z.boolean().optional().describe('Include local and library variables (default true)'),
       includeStyles: z.boolean().optional().describe('Include local text, paint, and effect styles (default true)'),
       includeComponents: z.boolean().optional().describe('Include local components and component sets (default true)'),
-      limit: z.number().int().min(1).max(200).optional().describe('Max items per category (default 50)'),
+      limit: z.number().int().min(1).max(1000).optional().describe('Max items per category (default 50)'),
       channel: channelSchema,
     },
     inputSchema: {

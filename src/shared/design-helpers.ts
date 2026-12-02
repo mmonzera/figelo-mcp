@@ -302,7 +302,7 @@ export function filterDesignSystemInventory(
     : [];
   const limit =
     typeof options.limit === 'number' && options.limit > 0
-      ? Math.min(200, Math.floor(options.limit))
+      ? Math.min(1000, Math.floor(options.limit))
       : 50;
 
   const includeComponents = options.includeComponents !== false;
